@@ -4,7 +4,7 @@ Written 2026-12-17 by a cloud agent session, for whoever picks this up on Nikhil
 
 ## Where the code is
 
-Everything is on branch `claude/determined-galileo-u6cxr9`. `main` only has the LICENSE. Nothing has been merged and no pull request is open; ask Nikhil whether to merge to `main` or open one.
+Everything is on `main`. Nikhil asked for a direct merge, no pull request.
 
 ## What exists
 
