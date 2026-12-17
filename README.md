@@ -33,6 +33,16 @@ EXPO_PUBLIC_API_URL=https://simple-trains.<your-subdomain>.workers.dev
 3. `cd worker && npx wrangler secret put DARWIN_API_KEY` (for local dev, put `DARWIN_API_KEY=...` in `worker/.dev.vars`).
 4. `npm run deploy`
 
+## Spam protection
+
+All of this happens at Cloudflare, before anything reaches the marketplace:
+
+- **Cache**: one Darwin call per station pair per 15 seconds, shared by everyone.
+- **Per-client bucket**: 30 requests a minute per IP, then `429`.
+- **Darwin bucket**: at most 120 uncached calls a minute in total, then `429`.
+
+Buckets are counted per Cloudflare location. Tune them in `worker/wrangler.jsonc`.
+
 ## Limits
 
 - Direct trains only, no changes.

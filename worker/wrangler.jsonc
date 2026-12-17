@@ -6,6 +6,13 @@
   "vars": {
     // Rail Data Marketplace "Live Departure Board" product base URL.
     "DARWIN_BASE_URL": "https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120"
-  }
+  },
+  // Token buckets enforced at Cloudflare's edge, counted per Cloudflare location.
+  "ratelimits": [
+    // One client (IP): 30 requests a minute. The app polls twice a minute.
+    { "name": "CLIENT_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    // All clients together: at most 120 uncached calls a minute reach Darwin.
+    { "name": "DARWIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ]
   // Secret (set with `wrangler secret put DARWIN_API_KEY`). Without it the API serves demo data.
 }
