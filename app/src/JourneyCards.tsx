@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import type { Journey } from "./api";
 import { formatClock, formatLeavesIn, formatStops, minutesBetween } from "./format";
@@ -27,13 +28,14 @@ function Platform({ platform, large }: { platform: string | null; large?: boolea
 /** The one train to take. */
 export function BestJourney({ journey, slower, now }: { journey: Journey; slower?: Journey; now: number }) {
   const late = journey.departure > journey.scheduledDeparture;
+  const { width } = useWindowDimensions();
   const leavesSoon = journey.departure - now < 2 * 60_000;
   return (
-    <View style={styles.best}>
+    <LinearGradient colors={[colors.horizon, colors.card]} style={styles.best}>
       <View style={styles.bestTop}>
         <View style={styles.bestTime}>
           <Text style={styles.eyebrow}>TAKE THE</Text>
-          <Text style={styles.bestClock}>{formatClock(journey.departure)}</Text>
+          <Text style={[styles.bestClock, width < 360 && styles.smallClock]} adjustsFontSizeToFit numberOfLines={1}>{formatClock(journey.departure)}</Text>
           {late && <Text style={styles.wasDue}>was {formatClock(journey.scheduledDeparture)}</Text>}
         </View>
         <Platform platform={journey.platform} large />
@@ -54,11 +56,11 @@ export function BestJourney({ journey, slower, now }: { journey: Journey; slower
       {journey.delayedUnknown && <Text style={styles.warning}>Delayed, no estimate yet. Times may slip.</Text>}
       {slower && (
         <Text style={styles.tip}>
-          Don't take the {formatClock(slower.departure)}. This one gets there{" "}
+          Skip the {formatClock(slower.departure)}. This one gets there{" "}
           {minutesBetween(journey.arrival, slower.arrival)} min sooner.
         </Text>
       )}
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -73,7 +75,7 @@ export function JourneyRow({ journey, now, muted }: { journey: Journey; now: num
         <Text style={styles.rowDetail}>
           {formatLeavesIn(journey.departure, now)} · {minutesBetween(journey.departure, journey.arrival)} min ·{" "}
           {formatStops(journey.stops)}
-          {late ? ` · ${minutesBetween(journey.scheduledDeparture, journey.departure)} late` : ""}
+          {journey.delayedUnknown ? " · Delayed" : late ? ` · ${minutesBetween(journey.scheduledDeparture, journey.departure)} min late` : ""}
         </Text>
       </View>
       <Platform platform={journey.platform} />
@@ -87,18 +89,19 @@ const styles = StyleSheet.create({
     borderColor: colors.cardBorder,
     borderWidth: 1,
     borderRadius: 24,
-    padding: 22,
+    padding: 16,
   },
   bestTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   bestTime: { flexShrink: 1 },
   eyebrow: { color: colors.muted, fontSize: 13, fontWeight: "700", letterSpacing: 1.5 },
   bestClock: {
     color: colors.text,
-    fontSize: 62,
+    fontSize: 52,
     fontWeight: "800",
-    lineHeight: 68,
+    lineHeight: 58,
     fontVariant: ["tabular-nums"],
   },
+  smallClock: { fontSize: 42 },
   wasDue: { color: colors.late, fontSize: 15, fontWeight: "600" },
   leaves: { color: colors.go, fontSize: 24, fontWeight: "700", marginTop: 18 },
   leavesSoon: { color: colors.late },
@@ -122,7 +125,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     minWidth: 76,
   },
-  platformLarge: { backgroundColor: colors.go, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, minWidth: 112 },
+  platformLarge: { backgroundColor: colors.go, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, minWidth: 94 },
   platformUnknown: { backgroundColor: colors.cardBorder },
   platformLabel: { color: colors.text, fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
   platformNumber: { color: colors.text, fontSize: 24, fontWeight: "800", fontVariant: ["tabular-nums"] },

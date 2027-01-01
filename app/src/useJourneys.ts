@@ -13,11 +13,11 @@ interface State {
   error: string | null;
 }
 
-/** Live journeys for a station pair, refreshed on a timer and when the app returns to the foreground. */
+/** Refresh when the app reopens so returning travellers see the latest trains. */
 export function useJourneys(from: string | null, to: string | null) {
   const key = `${from}-${to}`;
   const [state, setState] = useState<State>({ key, data: null, error: null });
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now);
   const [attempt, setAttempt] = useState(0);
   const refresh = useCallback(() => setAttempt((n) => n + 1), []);
 
